@@ -38,10 +38,25 @@ class LinkHandlerRoutingPolicyTest {
     }
 
     @Test
-    fun nonArticleNamespacesRouteToExternalOrSpecialFallback() {
+    fun imageFileNamespacesRouteToMediaViewer() {
         val cases = listOf(
             Case("file namespace", "https://oldschool.runescape.wiki/w/File:Abyssal_whip_detail.png"),
             Case("media namespace", "https://oldschool.runescape.wiki/w/Media:Abyssal_whip_detail.png"),
+        )
+
+        cases.forEach { case ->
+            val capture = CapturingLinkHandler(context)
+
+            capture.processUri(Uri.parse(case.uri))
+
+            assertEquals("${case.name} route", "media_viewer", capture.actualRoute)
+            assertEquals("${case.name} title", null, capture.articleTitle)
+        }
+    }
+
+    @Test
+    fun nonArticleNamespacesRouteToExternalOrSpecialFallback() {
+        val cases = listOf(
             Case("special namespace", "https://oldschool.runescape.wiki/w/Special:Random"),
             Case("template namespace", "https://oldschool.runescape.wiki/w/Template:Blackjack"),
             Case("talk namespace", "https://oldschool.runescape.wiki/w/Talk:Zulrah"),
@@ -99,6 +114,10 @@ class LinkHandlerRoutingPolicyTest {
         override fun onInternalArticleLinkClicked(articleTitle: String, fullUri: Uri) {
             actualRoute = "app_article_viewer"
             this.articleTitle = articleTitle
+        }
+
+        override fun onMediaFileLinkClicked(uri: Uri) {
+            actualRoute = "media_viewer"
         }
 
         override fun onExternalLinkClicked(uri: Uri) {

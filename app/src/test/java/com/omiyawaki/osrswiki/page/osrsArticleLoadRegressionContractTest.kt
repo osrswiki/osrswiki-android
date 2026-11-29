@@ -266,6 +266,7 @@ class osrsArticleLoadRegressionContractTest {
         assertTrue(prefs.contains("var lazyOffscreenArticleImages: Boolean = true"))
         val htmlBuilder = source("page/PageHtmlBuilder.kt")
         assertTrue(htmlBuilder.contains("web/article_image_lazy.js"))
+        assertTrue(htmlBuilder.contains("web/osrs_article_media_viewer.js"))
         assertTrue(htmlBuilder.contains("Prefs.lazyOffscreenArticleImages"))
         val downloader = source("page/PageAssetDownloader.kt")
         assertTrue(downloader.contains("applyLazyOffscreenArticleImages"))

@@ -62,6 +62,7 @@ class PageHtmlBuilder(private val context: Context) {
         JavaScriptActionHandler.getInfoboxSwitcherJsPath(),
         "web/collapsible_content.js",
         "web/article_image_lazy.js",
+        "web/osrs_article_media_viewer.js",
         "web/first_viewport_assets.js",
         "web/live_article_asset_warm.js",
         "web/mobile_article_polish.js",

@@ -32,6 +32,8 @@ class PageLinkHandler(
         private const val TAG = "PageLinkHandler"
     }
 
+    var onMediaViewerRequested: ((Uri) -> Unit)? = null
+
     override fun onInternalArticleLinkClicked(articleTitleWithUnderscores: String, fullUri: Uri) {
         val targetPageTitleWithSpaces = articleTitleWithUnderscores.replace('_', ' ')
         Log.d(TAG, "Attempting to handle internal link. Target title: '$targetPageTitleWithSpaces', URI: $fullUri")
@@ -134,6 +136,15 @@ class PageLinkHandler(
         context.startActivity(
             AppearanceSettingsActivity.newIntent(context, highlightFloorNumbering = true)
         )
+    }
+
+    override fun onMediaFileLinkClicked(uri: Uri) {
+        val opener = onMediaViewerRequested
+        if (opener != null) {
+            opener(uri)
+            return
+        }
+        super.onMediaFileLinkClicked(uri)
     }
 
     override fun onExternalLinkClicked(uri: Uri) {

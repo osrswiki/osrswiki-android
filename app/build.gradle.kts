@@ -66,8 +66,8 @@ android {
         applicationId = "com.omiyawaki.osrswiki"
         minSdk = 24
         targetSdk = 36
-        versionCode = 74
-        versionName = "2.1.6"
+        versionCode = 76
+        versionName = "2.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -290,7 +290,8 @@ tasks.register<Copy>("organizeAssets") {
                     "clipboard_bridge.js", "infobox_switcher_bootstrap.js", "switch_infobox.js",
                     "mobile_article_polish.js", "ge_charts_init.js", "chart.umd.min.js",
                     "live_article_asset_warm.js", "first_viewport_assets.js", "image_area_cap.js",
-                    "article_audio_player.js", "osrs_article_tooltips.js")
+                    "article_audio_player.js", "osrs_article_tooltips.js",
+                    "osrs_article_media_viewer.js")
             exclude("osrs_calculator_runtime.js")
             exclude("osrs_native_calc_indoc.js")
             exclude("mediawiki/*.js")
@@ -304,7 +305,8 @@ tasks.register<Copy>("organizeAssets") {
                     "mobile_article_polish.js", "ge_charts_init.js", "chart.umd.min.js",
                     "tabber_init.js", "table_column_normalize.js", "osrs_native_calc_indoc.js", "osrs_calculator_runtime.js",
                     "live_article_asset_warm.js", "first_viewport_assets.js", "image_area_cap.js",
-                    "article_audio_player.js", "osrs_article_tooltips.js")
+                    "article_audio_player.js", "osrs_article_tooltips.js",
+                    "osrs_article_media_viewer.js")
             into("web")
         }
         

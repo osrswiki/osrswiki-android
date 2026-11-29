@@ -270,4 +270,8 @@
     <string name="random_page_error">Failed to load random page. Please try again.</string>
     <string name="action_delete">Delete</string>
     <string name="action_search">Search</string>
+    <string name="osrs_media_viewer_title">Image viewer</string>
+    <string name="osrs_media_viewer_image">Article image</string>
+    <string name="osrs_media_viewer_loading">Loading image</string>
+    <string name="osrs_media_viewer_position">%1$d / %2$d</string>
 </resources>

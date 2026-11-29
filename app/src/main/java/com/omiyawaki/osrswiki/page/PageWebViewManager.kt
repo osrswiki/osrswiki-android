@@ -41,7 +41,8 @@ class PageWebViewManager(
     private val jsInterfaceName: String?,
     private val renderCallback: RenderCallback,
     private val onRenderProgress: (Int) -> Unit,
-    private val onRenderProcessGone: () -> Unit = {}
+    private val onRenderProcessGone: () -> Unit = {},
+    var onOpenArticleMedia: ((String) -> Unit)? = null
 ) {
     private val logTag = "PageLoadTrace"
     private val consoleTag = "WebViewConsole"
@@ -86,6 +87,15 @@ class PageWebViewManager(
                     // Late fallback: collapse/map finished without a first-viewport signal.
                     notifyFirstViewPainted("stylingScriptsCompleteFallback")
                 }
+            }
+        }
+    }
+
+    private inner class ArticleMediaViewerBridge {
+        @JavascriptInterface
+        fun open(payload: String) {
+            mainHandler.post {
+                onOpenArticleMedia?.invoke(payload)
             }
         }
     }
@@ -150,6 +160,7 @@ class PageWebViewManager(
         runCatching { webView.removeJavascriptInterface("RenderTimeline") }
         runCatching { webView.removeJavascriptInterface("ClipboardBridge") }
         runCatching { webView.removeJavascriptInterface("osrsCalculatorApi") }
+        runCatching { webView.removeJavascriptInterface("osrsArticleMediaViewerBridge") }
         jsInterfaceName?.let { name ->
             runCatching { webView.removeJavascriptInterface(name) }
         }
@@ -163,6 +174,7 @@ class PageWebViewManager(
         webView.addJavascriptInterface(RenderTimelineLogger(), "RenderTimeline")
         webView.addJavascriptInterface(ClipboardBridge(), "ClipboardBridge")
         webView.addJavascriptInterface(osrsCalculatorApiBridge(webView.context), "osrsCalculatorApi")
+        webView.addJavascriptInterface(ArticleMediaViewerBridge(), "osrsArticleMediaViewerBridge")
 
 
         webView.settings.apply {

@@ -23,8 +23,8 @@ class AndroidRandomLinkRoutingDeviceProbeTest {
             Case("oldschool_wiki_path", "https://oldschool.runescape.wiki/wiki/Zulrah", "app_article_viewer"),
             Case("index_php_title", "https://oldschool.runescape.wiki/index.php?title=Vorkath", "app_article_viewer"),
             Case("runescape_wiki_alias", "https://runescape.wiki/w/RuneScape:About", "external"),
-            Case("file_page", "https://oldschool.runescape.wiki/w/File:Abyssal_whip_detail.png", "external"),
-            Case("media_asset", "https://oldschool.runescape.wiki/images/Abyssal_whip_detail.png", "external"),
+            Case("file_page", "https://oldschool.runescape.wiki/w/File:Abyssal_whip_detail.png", "media_viewer"),
+            Case("media_asset", "https://oldschool.runescape.wiki/images/Abyssal_whip_detail.png", "media_viewer"),
             Case("special_page", "https://oldschool.runescape.wiki/w/Special:Random", "external"),
             Case("fragment", "https://oldschool.runescape.wiki/w/Barrows#Rewards", "app_article_viewer"),
             Case("query_oldid", "https://oldschool.runescape.wiki/index.php?title=Barrows&oldid=1", "app_article_viewer"),
@@ -52,6 +52,10 @@ class AndroidRandomLinkRoutingDeviceProbeTest {
 
         override fun onInternalArticleLinkClicked(articleTitle: String, fullUri: Uri) {
             actualRoute = "app_article_viewer"
+        }
+
+        override fun onMediaFileLinkClicked(uri: Uri) {
+            actualRoute = "media_viewer"
         }
 
         override fun onExternalLinkClicked(uri: Uri) {

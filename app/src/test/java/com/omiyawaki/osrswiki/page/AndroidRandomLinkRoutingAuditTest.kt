@@ -62,7 +62,7 @@ class AndroidRandomLinkRoutingAuditTest {
 
         val path = uri.path ?: return "external"
         if (path.startsWith("/images/") || path.startsWith("/thumb/")) {
-            return "external"
+            return if (osrsArticleMediaUrlResolver.isMediaFileUri(uri)) "media_viewer" else "external"
         }
         val action = uri.getQueryParameter("action")
         if (action != null && !action.equals("view", ignoreCase = true)) {
@@ -78,6 +78,8 @@ class AndroidRandomLinkRoutingAuditTest {
 
         return if (title != null && isMainNamespaceArticleTitle(title)) {
             "app_article_viewer"
+        } else if (osrsArticleMediaUrlResolver.isMediaFileUri(uri)) {
+            "media_viewer"
         } else {
             "external"
         }
@@ -111,6 +113,10 @@ class AndroidRandomLinkRoutingAuditTest {
         override fun onInternalArticleLinkClicked(articleTitle: String, fullUri: Uri) {
             actualRoute = "app_article_viewer"
             this.articleTitle = articleTitle.replace('_', ' ')
+        }
+
+        override fun onMediaFileLinkClicked(uri: Uri) {
+            actualRoute = "media_viewer"
         }
 
         override fun onExternalLinkClicked(uri: Uri) {

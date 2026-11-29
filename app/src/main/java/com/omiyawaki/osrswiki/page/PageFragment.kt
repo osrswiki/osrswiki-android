@@ -194,6 +194,9 @@ class PageFragment : Fragment(), RenderCallback, ThemeAware {
 
         pageLinkHandler =
             PageLinkHandler(requireContext(), viewLifecycleOwner.lifecycleScope, pageRepository, currentTheme)
+        pageLinkHandler.onMediaViewerRequested = { uri ->
+            openMediaViewerFromFileUri(uri)
+        }
         pageHistoryManager = PageHistoryManager(pageViewModel, viewLifecycleOwner.lifecycleScope) { this }
 
         val webViewManager = createPageWebViewManager()
@@ -315,8 +318,54 @@ class PageFragment : Fragment(), RenderCallback, ThemeAware {
             },
             onRenderProcessGone = {
                 handleWebViewRendererGone()
+            },
+            onOpenArticleMedia = { payload ->
+                openMediaViewerFromPayload(payload)
             }
         )
+    }
+
+    private fun openMediaViewerFromPayload(payload: String) {
+        if (!isAdded) {
+            return
+        }
+        val session = osrsArticleMediaViewerSession.parse(payload) ?: return
+        showMediaViewer(session)
+    }
+
+    private fun openMediaViewerFromFileUri(uri: Uri) {
+        if (!isAdded || _binding == null) {
+            return
+        }
+        binding.pageWebView.evaluateJavascript(
+            "(function(){var items=window.osrsCollectArticleMedia?window.osrsCollectArticleMedia():[];return JSON.stringify({index:0,items:items});})()"
+        ) { raw ->
+            val payload = runCatching {
+                org.json.JSONTokener(raw ?: "null").nextValue() as? String
+            }.getOrNull()
+            val collected = payload?.let(osrsArticleMediaViewerSession::parse)
+            val session = collected?.takeIf { it.items.isNotEmpty() }?.let { gallery ->
+                val title = osrsArticleMediaUrlResolver.fileTitle(uri)
+                val index = gallery.items.indexOfFirst { item ->
+                    item.fileTitle == title ||
+                        item.originalUrl.contains(uri.lastPathSegment.orEmpty())
+                }.takeIf { it >= 0 } ?: 0
+                osrsArticleMediaViewerSession(gallery.items, index)
+            } ?: osrsArticleMediaViewerSession.singleFile(uri)
+            session?.let(::showMediaViewer)
+        }
+    }
+
+    private fun showMediaViewer(session: osrsArticleMediaViewerSession) {
+        if (!isAdded) {
+            return
+        }
+        val manager = parentFragmentManager
+        if (manager.findFragmentByTag(osrsArticleMediaViewerFragment.TAG) != null) {
+            return
+        }
+        osrsArticleMediaViewerFragment.newInstance(session)
+            .show(manager, osrsArticleMediaViewerFragment.TAG)
     }
 
     private fun handleWebViewRendererGone() {

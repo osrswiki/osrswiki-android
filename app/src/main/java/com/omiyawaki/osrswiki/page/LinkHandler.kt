@@ -146,10 +146,18 @@ abstract class LinkHandler(protected val context: Context) {
             onFloorNumberingSettingsRequested()
             return
         }
+        if (osrsArticleMediaUrlResolver.isMediaFileUri(uri)) {
+            onMediaFileLinkClicked(uri)
+            return
+        }
         // Though the link is on the wiki's domain, it doesn't appear to be a standard
         // article. For now, we will attempt to open it externally as a fallback.
         // A more advanced implementation might have special handling for these cases
         // (e.g., viewing files, special pages).
+        onExternalLinkClicked(uri)
+    }
+
+    open fun onMediaFileLinkClicked(uri: Uri) {
         onExternalLinkClicked(uri)
     }
 
